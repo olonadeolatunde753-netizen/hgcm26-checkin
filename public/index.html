@@ -88,6 +88,7 @@ td.n{text-align:right}
 #toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--navy);color:#fff;padding:12px 18px;border-radius:12px;font-weight:600;z-index:9;max-width:90vw}
 dialog{border:0;border-radius:18px;padding:22px;max-width:420px}
 dialog::backdrop{background:rgba(19,41,75,.5)}
+@media(max-width:600px){.stack thead{display:none}.stack tr{display:grid;padding:8px 0;border-bottom:1px solid var(--line)}.stack td{border:0;padding:2px 12px}}
 @media(max-width:520px){.roomtile .v{font-size:52px}.pcard .nm{font-size:24px}header h1{font-size:16px}}
 </style>
 </head>
@@ -113,6 +114,7 @@ dialog::backdrop{background:rgba(19,41,75,.5)}
   <div class="wrap top"><h1>HGCM’26 Check-in Desk</h1><span id="count">…</span><button id="lock" type="button">Lock</button></div>
   <div class="wrap"><nav id="nav">
     <button data-v="checkin" aria-current="true">✓ Check in</button>
+    <button data-v="arrived">👥 Arrived</button>
     <button data-v="sessions">⌚ Sessions</button>
     <button data-v="rooms">🛏 Rooms</button>
     <button data-v="summary">▤ Summary</button>
@@ -143,6 +145,13 @@ dialog::backdrop{background:rgba(19,41,75,.5)}
     <p id="wwarn" class="warnbox hidden"></p>
     <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn">Register, give a room and check in</button><button type="button" class="btn2" id="closeWalk">Cancel</button></div>
   </form>
+</section>
+
+<section id="v-arrived" class="hidden">
+  <h2>Everyone checked in</h2>
+  <p class="help">Newest first. Updates by itself every few seconds.</p>
+  <div class="grid2" style="align-items:end"><div class="stat"><b id="arrN">0</b><span id="arrOf">checked in</span></div><input id="arq" type="search" placeholder="Filter by name, phone or room"></div>
+  <div class="tbl" style="margin-top:14px"><table class="stack"><thead><tr><th>#</th><th>Name</th><th>Phone</th><th>Gender</th><th>Category</th><th>Room</th><th>Checked in</th></tr></thead><tbody id="arrtab"></tbody></table></div>
 </section>
 
 <section id="v-sessions" class="hidden">
@@ -282,6 +291,13 @@ function renderA(){const tb=$('#atab');if(document.activeElement&&document.activ
     roster.rooms.slice().sort((a,b)=>a.room.localeCompare(b.room,undefined,{numeric:true})).forEach(r=>{const o=el('option',null,r.room+' ('+r.type+')');o.value=r.id;if(r.id===p.room)o.selected=true;s.append(o)});
     s.onchange=()=>{p.room=s.value;p.locked=true;send({action:'move',pid:p.id,room:s.value});etag='';toast(p.name+' moved')};
     const td=el('td');td.append(s);tr.append(el('td',null,p.name),el('td',null,p.gender),td,el('td',null,p.locked?'Moved by hand':''));tb.append(tr)})}
+/* arrived */
+$('#arq').oninput=()=>renderArr();
+function renderArr(){const f=$('#arq').value.trim().toLowerCase();const all=roster.people.filter(p=>checkins[p.id]).sort((a,b)=>checkins[b.id]-checkins[a.id]);
+  $('#arrN').textContent=all.length;$('#arrOf').textContent='checked in of '+roster.people.length+' registered';
+  const L=all.filter(p=>!f||(p.name+' '+(p.phone||'')+' '+roomName(p.room)).toLowerCase().includes(f));const tb=$('#arrtab');tb.replaceChildren();
+  if(!L.length){const tr=el('tr');const td=el('td','help',all.length?'No match.':'Nobody checked in yet.');td.colSpan=7;tr.append(td);tb.append(tr);return}
+  L.forEach((p,i)=>{const tr=el('tr');const t=new Date(checkins[p.id]);[String(i+1),p.name+(p.walkin?' (walk-in)':''),p.phone||'',p.gender||'',p.category||'',roomName(p.room)||'—',t.toLocaleDateString([],{weekday:'short'})+' '+hhmm(t)].forEach((v,j)=>{const td=el('td',null,v);if(j===1)td.style.fontWeight='600';tr.append(td)});tb.append(tr)})}
 /* summary */
 function renderSum(){const all=roster.people,n=all.filter(p=>checkins[p.id]).length,beds=roster.rooms.reduce((s,r)=>s+(+r.beds||0),0),noR=all.filter(p=>!p.room).length;
   $('#stats').replaceChildren(...[[n,'checked in'],[all.length-n,'not arrived yet'],[beds,'beds in '+roster.rooms.length+' rooms'],[noR,'without a room']].map(([v,l])=>{const d=el('div','stat');d.append(el('b',null,String(v)),el('span',null,l));return d}));
@@ -308,7 +324,7 @@ $('#dlgy').onclick=async()=>{if($('#dlgin').value.trim()!=='DELETE'){toast('Type
 /* render */
 function renderCount(){const n=roster.people.filter(p=>checkins[p.id]).length;$('#count').textContent='Checked in '+n+' of '+roster.people.length}
 function render(){renderCount();$('#samplebar').classList.toggle('hidden',!roster.sample);
-  if(view==='checkin'){renderQ();renderCard()}else if(view==='sessions')renderS();else if(view==='rooms')renderA();else if(view==='summary')renderSum()}
+  if(view==='checkin'){renderQ();renderCard()}else if(view==='arrived')renderArr();else if(view==='sessions')renderS();else if(view==='rooms')renderA();else if(view==='summary')renderSum()}
 if(pass){$('#gpass').value=pass;tryOpen()}
 }
 </script>
