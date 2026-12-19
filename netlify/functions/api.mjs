@@ -24,7 +24,7 @@ async function updateRoster(fn) {
     const out = await fn(roster);
     const opts = etag ? { onlyIfMatch: etag } : { onlyIfNew: true };
     const res = await s.setJSON("roster", roster, opts);
-    if (res.modified) return out;
+    if (!res || res.modified !== false) return out; // older Blobs versions return nothing on success
     await new Promise((r) => setTimeout(r, 80 + Math.random() * 200));
   }
   throw new Error("Busy, please try again");
