@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>HGCM'26 Check-in Desk</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@500;600;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+:root{--navy:#13294b;--sky:#7cc4ec;--skyl:#e6f3fb;--bg:#f4f7fb;--ink:#13294b;--mut:#51627a;--line:#d8e2ee;--ok:#1e7a46;--okl:#e3f5ea;--warn:#8a5a00;--warnl:#fff4d6;--bad:#b3261e;--card:#fff}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Inter,system-ui,sans-serif}
+h1,h2,h3,.pop{font-family:Poppins,Inter,sans-serif}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer;border:0;border-radius:12px;min-height:48px;padding:0 18px;font-weight:600;font-family:Poppins,sans-serif}
+.btn{background:var(--navy);color:#fff}.btn:hover{background:#0c1d36}
+.btn2{background:#fff;color:var(--navy);border:1.5px solid var(--line)}
+.btnok{background:var(--ok);color:#fff}.btnbad{background:var(--bad);color:#fff}
+.link{background:none;min-height:40px;padding:0 6px;color:var(--navy);text-decoration:underline;font-weight:600}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--sky);outline-offset:2px}
+input,select,textarea{width:100%;min-height:48px;border:1.5px solid var(--line);border-radius:12px;padding:10px 14px;background:#fff}
+textarea{min-height:140px;font:14px/1.4 ui-monospace,monospace}
+label{display:grid;gap:6px;font-weight:600;font-size:14px}
+.wrap{max-width:860px;margin:0 auto;padding:0 16px}
+.hidden{display:none!important}
+/* gate */
+#gate{min-height:100vh;display:grid;place-items:center;background:var(--navy);padding:16px}
+#gate .box{background:#fff;border-radius:20px;padding:32px 26px;max-width:420px;width:100%;text-align:center}
+.logo{width:64px;height:64px;border-radius:16px;background:var(--navy);color:#fff;display:grid;place-items:center;margin:0 auto 14px;font:800 22px Poppins;border:3px solid var(--sky)}
+.eyb{font:600 12px Poppins;letter-spacing:2px;color:#2b6a99;text-transform:uppercase}
+/* header */
+header{background:var(--navy);color:#fff;position:sticky;top:0;z-index:5}
+header .top{display:flex;align-items:center;gap:12px;padding:12px 0}
+header h1{font-size:19px;margin:0;flex:1}
+#count{font:600 13px Poppins;background:rgba(255,255,255,.12);padding:6px 12px;border-radius:99px;white-space:nowrap}
+#lock{min-height:36px;padding:0 12px;background:transparent;color:#cfe6f6;border:1px solid rgba(255,255,255,.3);font-size:13px}
+nav{display:flex;gap:4px;overflow-x:auto;padding-bottom:10px}
+nav button{flex:1 0 auto;background:transparent;color:#cfe6f6;min-height:44px;font-size:14px;padding:0 14px}
+nav button[aria-current=true]{background:#fff;color:var(--navy)}
+#net{background:var(--bad);color:#fff;text-align:center;font:600 14px Poppins;padding:8px}
+main{padding:20px 0 80px}
+.help{color:var(--mut);margin:2px 0 16px;font-size:15px}
+h2{font-size:24px;margin:0}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:18px}
+/* search */
+.search{font-size:20px;min-height:60px;border-width:2px;border-color:var(--sky);padding-left:18px}
+.list{display:grid;gap:8px;margin-top:12px}
+.row{display:flex;align-items:center;gap:12px;justify-content:space-between;text-align:left;background:#fff;border:1.5px solid var(--line);border-radius:14px;padding:12px 16px;min-height:64px;font-family:Inter;font-weight:500;width:100%}
+.row:hover{border-color:var(--sky)}
+.row b{font:600 17px Poppins;display:block}
+.row small{color:var(--mut)}
+.chip{font:600 13px Poppins;border-radius:99px;padding:5px 12px;white-space:nowrap;background:#eef2f7;color:var(--mut)}
+.chip.ok{background:var(--okl);color:var(--ok)}
+.chip.w{background:var(--warnl);color:var(--warn)}
+/* person card */
+.pcard{margin-top:16px;border:2px solid var(--navy);border-radius:20px;overflow:hidden;background:#fff}
+.pcard .hd{padding:18px 20px;background:var(--skyl)}
+.pcard .nm{font:700 28px/1.15 Poppins}
+.pcard .meta{color:var(--mut);font-size:14px;margin-top:4px}
+.roomtile{padding:22px 20px;text-align:center;border-bottom:1px solid var(--line)}
+.roomtile .k{font:600 13px Poppins;letter-spacing:2px;color:#2b6a99}
+.roomtile .v{font:800 64px/1 Poppins;margin-top:6px}
+.say{padding:14px 20px;font-size:17px;border-bottom:1px solid var(--line)}
+.act{padding:16px 20px;display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.act .big{flex:1 1 220px;min-height:60px;font-size:19px}
+.okstate{background:var(--okl);color:var(--ok);font:700 18px Poppins;padding:14px 20px;display:flex;align-items:center;gap:10px}
+.warnbox{background:var(--warnl);color:var(--warn);padding:12px 16px;border-radius:12px;font-weight:600}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:12px}
+.stats{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:10px;margin-bottom:18px}
+.stat{background:#fff;border:1px solid var(--line);border-radius:16px;padding:14px 16px}
+.stat b{display:block;font:800 32px Poppins}
+.stat span{color:var(--mut);font-size:14px}
+table{width:100%;border-collapse:collapse;font-size:15px;background:#fff}
+th,td{padding:10px 12px;border-bottom:1px solid var(--line);text-align:left}
+th{font:600 12px Poppins;letter-spacing:1px;color:var(--mut);text-transform:uppercase}
+td.n{text-align:right}
+.tbl{overflow-x:auto;border:1px solid var(--line);border-radius:14px;margin:8px 0 22px}
+.bar{height:8px;background:#e8eef5;border-radius:9px;min-width:70px;overflow:hidden}.bar i{display:block;height:100%;background:var(--sky)}
+.steps{counter-reset:s;list-style:none;padding:0;margin:0 0 18px;display:grid;gap:6px}
+.steps li{counter-increment:s;display:flex;gap:10px;align-items:center}
+.steps li::before{content:counter(s);width:28px;height:28px;border-radius:50%;background:var(--navy);color:#fff;display:grid;place-items:center;font:700 13px Poppins;flex:none}
+.sample{background:var(--warnl);color:var(--warn);border-radius:12px;padding:12px 16px;font-weight:600;margin-bottom:16px}
+.ex{font-size:13px;margin:8px 0}
+.ex td,.ex th{padding:5px 8px}
+.chips{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+.chips button{min-height:38px;font-size:14px}
+.chips button[aria-pressed=true]{background:var(--navy);color:#fff}
+#toast{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);background:var(--navy);color:#fff;padding:12px 18px;border-radius:12px;font-weight:600;z-index:9;max-width:90vw}
+dialog{border:0;border-radius:18px;padding:22px;max-width:420px}
+dialog::backdrop{background:rgba(19,41,75,.5)}
+@media(max-width:520px){.roomtile .v{font-size:52px}.pcard .nm{font-size:24px}header h1{font-size:16px}}
+</style>
+</head>
+<body>
+<!-- Passcode gate -->
+<section id="gate">
+  <div class="box">
+    <div class="logo">HG</div>
+    <p class="eyb">HGCM’26 · 20–23 December 2026</p>
+    <h1 class="pop" style="margin:4px 0 2px;font-size:30px">Check-in Desk</h1>
+    <p style="margin:0 0 20px;color:var(--mut);font-style:italic">“He Gave Him a Name”</p>
+    <form id="gform" style="display:grid;gap:12px;text-align:left">
+      <label>Team passcode<input id="gpass" type="password" autocomplete="current-password" placeholder="Enter the team passcode" required></label>
+      <button class="btn" style="min-height:56px;font-size:17px">Open the desk</button>
+      <p id="gmsg" style="margin:0;color:var(--bad);font-weight:600;min-height:1.5em"></p>
+    </form>
+    <p style="margin:6px 0 0;color:var(--mut);font-size:13px">This device remembers the passcode until someone taps Lock.</p>
+  </div>
+</section>
+
+<div id="app" class="hidden">
+<header>
+  <div class="wrap top"><h1>HGCM’26 Check-in Desk</h1><span id="count">…</span><button id="lock" type="button">Lock</button></div>
+  <div class="wrap"><nav id="nav">
+    <button data-v="checkin" aria-current="true">✓ Check in</button>
+    <button data-v="sessions">⌚ Sessions</button>
+    <button data-v="rooms">🛏 Rooms</button>
+    <button data-v="summary">▤ Summary</button>
+    <button data-v="setup">⚙ Setup</button>
+  </nav></div>
+  <div id="net" class="hidden">Not saved — check internet. Retrying…</div>
+</header>
+<main class="wrap">
+
+<section id="v-checkin">
+  <h2>Check someone in</h2>
+  <p class="help">Type a few letters of their name or phone number, tap their name, then tap <b>Check in</b>.</p>
+  <input id="q" class="search" type="search" placeholder="Type a name or phone number" autocomplete="off" autofocus>
+  <div id="qres" class="list"></div>
+  <div id="pcard"></div>
+  <div style="margin-top:18px"><button class="btn2" id="openWalk" type="button" style="width:100%">+ Not on the list? Register a walk-in</button></div>
+  <form id="walk" class="card hidden" style="margin-top:12px;display:grid;gap:12px">
+    <h3 style="margin:0">Register a walk-in</h3>
+    <p class="help" style="margin:0">They get the next free bed and are checked in immediately.</p>
+    <div class="grid2">
+      <label>Full name<input name="name" required></label>
+      <label>Phone<input name="phone" inputmode="tel"></label>
+      <label>Gender<select name="gender"><option>Male</option><option>Female</option></select></label>
+      <label>Age<input name="age" inputmode="numeric"></label>
+      <label>Category (optional)<input name="category" placeholder="e.g. SSA, Married"></label>
+      <label>Special needs (optional)<input name="needs" placeholder="e.g. elderly, wheelchair"></label>
+    </div>
+    <p id="wwarn" class="warnbox hidden"></p>
+    <div style="display:flex;gap:10px;flex-wrap:wrap"><button class="btn">Register, give a room and check in</button><button type="button" class="btn2" id="closeWalk">Cancel</button></div>
+  </form>
+</section>
+
+<section id="v-sessions" class="hidden">
+  <h2>Session attendance</h2>
+  <p class="help">Pick the session, search the name, and tap to mark them present.</p>
+  <div class="grid2" style="align-items:end"><label>Session<select id="sess"></select></label><div class="stat"><b id="pcount">0</b><span>present in this session</span></div></div>
+  <input id="sq" class="search" type="search" placeholder="Type a name or phone number" autocomplete="off" style="margin-top:14px">
+  <div id="sres" class="list"></div>
+</section>
+
+<section id="v-rooms" class="hidden">
+  <h2>Rooms</h2>
+  <p class="help">One tap gives everyone a bed. Couples share a couple room, the elderly and people with special needs get priority rooms, then men and women fill rooms in order. People already checked in or moved by hand keep their room.</p>
+  <button class="btn" id="alloc" style="min-height:56px">Allocate rooms</button>
+  <p id="amsg" class="help" style="margin-top:10px"></p>
+  <input id="aq" type="search" placeholder="Find a person or room" style="margin-top:6px">
+  <div class="chips"><button class="btn2" data-f="all" aria-pressed="true">All</button><button class="btn2" data-f="none" aria-pressed="false">No room</button></div>
+  <div class="tbl"><table><thead><tr><th>Name</th><th>Gender</th><th>Room</th><th></th></tr></thead><tbody id="atab"></tbody></table></div>
+</section>
+
+<section id="v-summary" class="hidden">
+  <h2>Live summary</h2>
+  <p class="help">Updates by itself every few seconds.</p>
+  <div class="stats" id="stats"></div>
+  <div style="display:flex;gap:10px;flex-wrap:wrap;margin-bottom:16px"><button class="btn2" id="csvP">⬇ Download participants (CSV)</button><button class="btn2" id="csvA">⬇ Download attendance (CSV)</button></div>
+  <h3>Rooms</h3><div class="tbl"><table><thead><tr><th>Room</th><th>Type</th><th class="n">Beds</th><th class="n">Allocated</th><th class="n">Arrived</th><th>Fill</th></tr></thead><tbody id="rtab"></tbody></table></div>
+  <h3>Session attendance</h3><div class="tbl"><table><thead><tr><th>Session</th><th class="n">Present</th></tr></thead><tbody id="stab"></tbody></table></div>
+  <h3>Not arrived yet</h3><div class="tbl"><table><thead><tr><th>Name</th><th>Phone</th><th>Room</th></tr></thead><tbody id="ntab"></tbody></table></div>
+</section>
+
+<section id="v-setup" class="hidden">
+  <h2>Setup</h2>
+  <p class="help">Load your real lists here once, before camp.</p>
+  <div id="samplebar" class="sample hidden">You are looking at sample data. Follow the steps below to replace it with your real lists.</div>
+  <ol class="steps"><li>Clear the sample data (bottom of this page)</li><li>Paste the rooms list</li><li>Paste the participants list</li><li>Go to Rooms and tap <b>Allocate rooms</b></li><li>Share the link and passcode with the team</li></ol>
+  <div class="card" style="margin-bottom:14px"><h3 style="margin:0">Rooms list</h3>
+    <p class="help" style="margin:4px 0 0">Copy from Excel (with the header row) and paste below. Type is Male, Female or Couple. Priority = yes for rooms best for elderly or special needs.</p>
+    <div class="tbl ex"><table><tr><th>room</th><th>beds</th><th>type</th><th>priority</th></tr><tr><td>M101</td><td>4</td><td>Male</td><td>yes</td></tr><tr><td>C1</td><td>2</td><td>Couple</td><td>no</td></tr></table></div>
+    <textarea id="tR" placeholder="Paste rooms here"></textarea><p id="pR" class="help"></p><button class="btn" data-imp="rooms">Import rooms</button></div>
+  <div class="card" style="margin-bottom:14px"><h3 style="margin:0">Participants list</h3>
+    <p class="help" style="margin:4px 0 0">spouse_id is the id of the husband or wife, so couples share a room. Needs: e.g. elderly, wheelchair.</p>
+    <div class="tbl ex"><table><tr><th>id</th><th>name</th><th>phone</th><th>gender</th><th>age</th><th>category</th><th>spouse_id</th><th>needs</th></tr><tr><td>P001</td><td>Kunle Adebayo</td><td>0803…</td><td>Male</td><td>40</td><td>Married</td><td>P002</td><td></td></tr></table></div>
+    <textarea id="tP" placeholder="Paste participants here"></textarea><p id="pP" class="help"></p><button class="btn" data-imp="people">Import participants</button></div>
+  <div class="card" style="margin-bottom:14px"><h3 style="margin:0">Share with the team</h3><p class="help" style="margin:4px 0 8px">Send this link and the passcode to the team.</p><div style="display:flex;gap:8px"><input id="share" readonly><button class="btn2" id="copy">Copy</button></div></div>
+  <div class="card" style="border-color:#f1c4c0"><h3 style="margin:0;color:var(--bad)">Start fresh</h3><p class="help" style="margin:4px 0 10px">Deletes all participants, check-ins and attendance. Rooms stay.</p><button class="btnbad" id="wipe">Clear participants and check-ins</button></div>
+</section>
+</main>
+</div>
+
+<dialog id="dlg"><h3 style="margin-top:0">Are you sure?</h3><p>This deletes every participant, check-in and attendance mark. Type <b>DELETE</b> to confirm.</p><input id="dlgin" autocomplete="off"><div style="display:flex;gap:10px;margin-top:14px"><button class="btnbad" id="dlgy">Delete</button><button class="btn2" id="dlgn">Cancel</button></div></dialog>
+<div id="toast" class="hidden"></div>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const el=(t,cls,txt)=>{const e=document.createElement(t);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e};
+const LS={get:k=>{try{return localStorage.getItem(k)}catch(e){return null}},set:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}},del:k=>{try{localStorage.removeItem(k)}catch(e){}}};
+let pass=LS.get('hgcm_pass')||'',roster={rooms:[],people:[]},etag='',checkins={},attendance={},cur=null,view='checkin',filt='all',queue=[],sending=false,timer=null;
+const SESS=[];[['20','Sun'],['21','Mon'],['22','Tue'],['23','Wed']].forEach(([d,w])=>['Morning','Evening'].forEach(t=>SESS.push([d+t[0],`${w} ${d} Dec · ${t}`])));
+const hhmm=t=>new Date(t).toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});
+const roomName=id=>{const r=roster.rooms.find(x=>x.id===id);return r?r.room:''};
+const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.remove('hidden');clearTimeout(t._h);t._h=setTimeout(()=>t.classList.add('hidden'),2600)};
+
+async function api(path,body){
+  const r=await fetch('/api/'+path,{method:body?'POST':'GET',headers:{'x-passcode':pass,'content-type':'application/json'},body:body?JSON.stringify(body):undefined});
+  const d=await r.json().catch(()=>({}));
+  if(r.status===401){lock('Wrong passcode. Please try again.');throw new Error('auth')}
+  if(!r.ok)throw new Error(d.error||'Request failed');
+  return d;
+}
+/* gate */
+async function tryOpen(){
+  try{const p=await (await fetch('/api/ping')).json();if(!p.configured){$('#gmsg').textContent='Passcode not configured yet. Ask the team lead to set CHECKIN_PASSCODE in Netlify.';return}}catch(e){$('#gmsg').textContent='Cannot reach the server. Check internet.';return}
+  try{await poll(true);LS.set('hgcm_pass',pass);$('#gate').classList.add('hidden');$('#app').classList.remove('hidden');clearInterval(timer);timer=setInterval(poll,4000);render();$('#q').focus()}catch(e){if(e.message!=='auth')$('#gmsg').textContent=e.message}
+}
+function lock(msg){pass='';LS.del('hgcm_pass');clearInterval(timer);$('#app').classList.add('hidden');$('#gate').classList.remove('hidden');$('#gmsg').textContent=msg||'';$('#gpass').value='';}
+$('#gform').onsubmit=e=>{e.preventDefault();pass=$('#gpass').value.trim();$('#gmsg').textContent='';tryOpen()};
+$('#lock').onclick=()=>lock('');
+/* sync */
+async function poll(first){
+  const d=await api('state'+(etag&&!first?'?etag='+encodeURIComponent(etag):''));
+  if(d.roster)roster=d.roster;etag=d.etag;
+  const pend=new Map(queue.filter(x=>x.action==='checkin'||x.action==='undo').map(x=>[x.pid,x]));
+  checkins=d.checkins||{};pend.forEach((x,pid)=>{if(x.action==='checkin')checkins[pid]=checkins[pid]||Date.now();else delete checkins[pid]});
+  attendance={};for(const[s,l]of Object.entries(d.attendance||{}))attendance[s]=new Set(l);
+  queue.filter(x=>x.action==='attend').forEach(x=>{const s=attendance[x.sid]||(attendance[x.sid]=new Set());x.on?s.add(x.pid):s.delete(x.pid)});
+  if(!first)render();
+}
+function send(item){queue.push(item);flush()}
+async function flush(){
+  if(sending)return;sending=true;
+  while(queue.length){try{await api('action',queue[0]);queue.shift();$('#net').classList.add('hidden')}catch(e){if(e.message==='auth')break;$('#net').classList.remove('hidden');await new Promise(r=>setTimeout(r,3000))}}
+  sending=false;
+}
+/* nav */
+$('#nav').onclick=e=>{const b=e.target.closest('button');if(!b)return;view=b.dataset.v;document.querySelectorAll('#nav button').forEach(x=>x.setAttribute('aria-current',x===b));document.querySelectorAll('main>section').forEach(s=>s.classList.toggle('hidden',s.id!=='v-'+view));render()};
+/* search */
+function find(q){q=q.trim().toLowerCase();if(q.length<2)return[];const d=q.replace(/\D/g,'');return roster.people.filter(p=>(p.name||'').toLowerCase().includes(q)||(d.length>=3&&(p.phone||'').replace(/\D/g,'').includes(d))).sort((a,b)=>a.name.localeCompare(b.name)).slice(0,10)}
+function personRow(p,right){const b=el('button','row');b.type='button';const l=el('span');l.append(el('b',null,p.name),el('small',null,(p.phone||'')+(p.room?' · Room '+roomName(p.room):'')));b.append(l,right);return b}
+function renderQ(){const box=$('#qres');box.replaceChildren();const q=$('#q').value;if(q.trim().length<2)return;const L=find(q);
+  if(!L.length){box.append(el('p','help','No match. Check the spelling, try the phone number, or register a walk-in below.'));return}
+  L.forEach(p=>{const t=checkins[p.id];const b=personRow(p,el('span','chip'+(t?' ok':''),t?'Checked in '+hhmm(t):'Not yet'));b.onclick=()=>{cur=p.id;$('#q').value='';renderQ();renderCard();$('#pcard').scrollIntoView({behavior:'smooth',block:'start'})};box.append(b)})}
+$('#q').oninput=renderQ;
+function renderCard(){const box=$('#pcard');box.replaceChildren();const p=roster.people.find(x=>x.id===cur);if(!p)return;
+  const c=el('div','pcard');const hd=el('div','hd');hd.append(el('div','nm',p.name));
+  const sp=p.spouse_id&&roster.people.find(x=>x.id===p.spouse_id);
+  hd.append(el('div','meta',[p.gender,p.category,p.needs,sp?'Spouse: '+sp.name+(checkins[sp.id]?' (arrived)':' (not yet arrived)'):''].filter(Boolean).join(' · ')));c.append(hd);
+  const rm=roomName(p.room);const t=el('div','roomtile');t.append(el('div','k','ROOM'),el('div','v',rm||'—'));c.append(t);
+  const at=checkins[p.id];
+  if(!rm){const w=el('div','say');w.append(el('div','warnbox','No room yet — call the desk captain.'));c.append(w)}
+  if(at){const ok=el('div','okstate','✓ Checked in at '+hhmm(at));c.append(ok)}
+  else if(rm){c.append(el('div','say','Say: “Welcome to camp meeting! You’re in Room '+rm+'. Enjoy camp!”'))}
+  const a=el('div','act');
+  if(!at){const b=el('button','btn big','Check in');b.onclick=()=>{checkins[p.id]=Date.now();send({action:'checkin',pid:p.id});renderCard();renderCount()};a.append(b)}
+  else{const n=el('button','btn big','Next person →');n.onclick=()=>{cur=null;renderCard();$('#q').focus()};const u=el('button','link','Undo check-in');u.onclick=()=>{delete checkins[p.id];send({action:'undo',pid:p.id});renderCard();renderCount()};a.append(n,u)}
+  c.append(a);box.append(c)}
+/* walk-in */
+$('#openWalk').onclick=()=>{$('#walk').classList.remove('hidden');$('#walk [name=name]').focus()};
+$('#closeWalk').onclick=()=>$('#walk').classList.add('hidden');
+$('#walk').oninput=()=>{const f=new FormData($('#walk'));const n=String(f.get('name')||'').trim().toLowerCase(),ph=String(f.get('phone')||'').replace(/\D/g,'');const m=roster.people.find(p=>(n.length>4&&p.name.toLowerCase()===n)||(ph.length>6&&(p.phone||'').replace(/\D/g,'')===ph));const w=$('#wwarn');if(m){w.textContent='This looks like '+m.name+', who is already on the list. Search their name instead.';w.classList.remove('hidden')}else w.classList.add('hidden')};
+$('#walk').onsubmit=async e=>{e.preventDefault();const btn=e.submitter;btn.disabled=true;try{const d=await api('action',{action:'walkin',person:Object.fromEntries(new FormData(e.target))});await poll();cur=d.person.id;e.target.reset();e.target.classList.add('hidden');renderCard();toast('Walk-in registered and checked in')}catch(err){toast('Not saved: '+err.message)}btn.disabled=false};
+/* sessions */
+$('#sess').replaceChildren(...SESS.map(([k,l])=>{const o=el('option',null,l);o.value=k;return o}));
+{const d=new Date();const k=d.getMonth()===11&&SESS.find(s=>s[0]===d.getDate()+(d.getHours()<14?'M':'E'));if(k)$('#sess').value=k[0]}
+function renderS(){const s=$('#sess').value,set=attendance[s]||new Set();$('#pcount').textContent=set.size;const box=$('#sres');box.replaceChildren();
+  const L=find($('#sq').value);if($('#sq').value.trim().length>1&&!L.length)box.append(el('p','help','No match.'));
+  L.forEach(p=>{const on=set.has(p.id);const b=personRow(p,el('span','chip'+(on?' ok':''),on?'Present ✓ (tap to undo)':'Tap to mark present'));b.onclick=()=>{const now=!on;const st=attendance[s]||(attendance[s]=new Set());now?st.add(p.id):st.delete(p.id);send({action:'attend',sid:s,pid:p.id,on:now});renderS()};box.append(b)})}
+$('#sq').oninput=renderS;$('#sess').onchange=renderS;
+/* rooms */
+$('#alloc').onclick=async()=>{const b=$('#alloc');b.disabled=true;$('#amsg').textContent='Allocating…';try{const d=await api('action',{action:'allocate'});etag='';await poll();$('#amsg').textContent=`Placed ${d.placed} people in rooms.`+(d.noBed?` ${d.noBed} without a bed — add rooms in Setup.`:' Everyone has a bed.')}catch(e){$('#amsg').textContent='Not done: '+e.message}b.disabled=false};
+document.querySelectorAll('.chips button').forEach(b=>b.onclick=()=>{filt=b.dataset.f;document.querySelectorAll('.chips button').forEach(x=>x.setAttribute('aria-pressed',x===b));renderA()});
+$('#aq').oninput=()=>renderA();
+function renderA(){const tb=$('#atab');if(document.activeElement&&document.activeElement.closest&&document.activeElement.closest('#atab'))return;tb.replaceChildren();const f=$('#aq').value.trim().toLowerCase();
+  const L=roster.people.filter(p=>(filt==='all'||!p.room)&&(!f||(p.name+' '+roomName(p.room)).toLowerCase().includes(f))).sort((a,b)=>String(roomName(a.room)).localeCompare(String(roomName(b.room)),undefined,{numeric:true})||a.name.localeCompare(b.name));
+  if(!L.length){const tr=el('tr');const td=el('td','help',roster.people.length?'Nobody here.':'No participants yet. Go to Setup to paste your list.');td.colSpan=4;tr.append(td);tb.append(tr);return}
+  L.slice(0,400).forEach(p=>{const tr=el('tr');const s=el('select');s.style.minHeight='40px';const o0=el('option',null,'— no room —');o0.value='';s.append(o0);
+    roster.rooms.slice().sort((a,b)=>a.room.localeCompare(b.room,undefined,{numeric:true})).forEach(r=>{const o=el('option',null,r.room+' ('+r.type+')');o.value=r.id;if(r.id===p.room)o.selected=true;s.append(o)});
+    s.onchange=()=>{p.room=s.value;p.locked=true;send({action:'move',pid:p.id,room:s.value});etag='';toast(p.name+' moved')};
+    const td=el('td');td.append(s);tr.append(el('td',null,p.name),el('td',null,p.gender),td,el('td',null,p.locked?'Moved by hand':''));tb.append(tr)})}
+/* summary */
+function renderSum(){const all=roster.people,n=all.filter(p=>checkins[p.id]).length,beds=roster.rooms.reduce((s,r)=>s+(+r.beds||0),0),noR=all.filter(p=>!p.room).length;
+  $('#stats').replaceChildren(...[[n,'checked in'],[all.length-n,'not arrived yet'],[beds,'beds in '+roster.rooms.length+' rooms'],[noR,'without a room']].map(([v,l])=>{const d=el('div','stat');d.append(el('b',null,String(v)),el('span',null,l));return d}));
+  const rt=$('#rtab');rt.replaceChildren();roster.rooms.slice().sort((a,b)=>a.room.localeCompare(b.room,undefined,{numeric:true})).forEach(r=>{const occ=all.filter(p=>p.room===r.id),arr=occ.filter(p=>checkins[p.id]).length,pc=r.beds?Math.min(100,occ.length/r.beds*100):0;const tr=el('tr');const bar=el('div','bar');const i=el('i');i.style.width=pc+'%';bar.append(i);const tdb=el('td');tdb.append(bar);tr.append(el('td',null,r.room+(r.priority?' ★':'')),el('td',null,r.type),el('td','n',String(r.beds)),el('td','n',String(occ.length)),el('td','n',String(arr)),tdb);rt.append(tr)});
+  if(!roster.rooms.length){const tr=el('tr');const td=el('td','help','No rooms yet. Add them in Setup.');td.colSpan=6;tr.append(td);rt.append(tr)}
+  $('#stab').replaceChildren(...SESS.map(([k,l])=>{const tr=el('tr');tr.append(el('td',null,l),el('td','n',String((attendance[k]||new Set()).size)));return tr}));
+  const nt=$('#ntab');nt.replaceChildren();all.filter(p=>!checkins[p.id]).sort((a,b)=>a.name.localeCompare(b.name)).slice(0,300).forEach(p=>{const tr=el('tr');tr.append(el('td',null,p.name),el('td',null,p.phone||''),el('td',null,roomName(p.room)||'—'));nt.append(tr)})}
+const csv=rows=>rows.map(r=>r.map(v=>'"'+String(v??'').replace(/"/g,'""')+'"').join(',')).join('\n');
+function dl(name,text){const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type:'text/csv'}));a.download=name;document.body.append(a);a.click();a.remove()}
+$('#csvP').onclick=()=>dl('hgcm26-participants.csv',csv([['id','name','phone','gender','age','category','needs','room','checked_in'],...roster.people.map(p=>[p.id,p.name,p.phone,p.gender,p.age,p.category,p.needs,roomName(p.room),checkins[p.id]?new Date(checkins[p.id]).toLocaleString():''])]));
+$('#csvA').onclick=()=>{const rows=[['session','id','name','room']];SESS.forEach(([k,l])=>(attendance[k]||new Set()).forEach(pid=>{const p=roster.people.find(x=>x.id===pid);rows.push([l,pid,p?p.name:'',p?roomName(p.room):''])}));dl('hgcm26-attendance.csv',csv(rows))};
+/* setup */
+function parse(t){t=t.replace(/\r/g,'').trim();if(!t)return[];const sep=t.split('\n')[0].includes('\t')?'\t':',';const rows=[];let row=[],f='',q=false;
+  for(let i=0;i<t.length;i++){const c=t[i];if(q){if(c==='"'&&t[i+1]==='"'){f+='"';i++}else if(c==='"')q=false;else f+=c}else if(c==='"')q=true;else if(c===sep){row.push(f.trim());f=''}else if(c==='\n'){row.push(f.trim());rows.push(row);row=[];f=''}else f+=c}
+  row.push(f.trim());rows.push(row);const h=rows.shift().map(x=>x.toLowerCase().trim().replace(/\s+/g,'_'));return rows.filter(r=>r.some(Boolean)).map(r=>Object.fromEntries(h.map((k,i)=>[k,r[i]||''])))}
+$('#tR').oninput=()=>{$('#pR').textContent=parse($('#tR').value).length+' rooms ready to import'};
+$('#tP').oninput=()=>{$('#pP').textContent=parse($('#tP').value).length+' participants ready to import'};
+document.querySelectorAll('[data-imp]').forEach(b=>b.onclick=async()=>{const k=b.dataset.imp,ta=k==='rooms'?$('#tR'):$('#tP'),rows=parse(ta.value);if(!rows.length){toast('Nothing to import. Paste the list first.');return}
+  b.disabled=true;try{const d=await api('action',{action:'import',kind:k,rows});etag='';await poll();ta.value='';(k==='rooms'?$('#pR'):$('#pP')).textContent='✓ Imported '+d.imported+'. '+(k==='rooms'?'Next: paste participants.':'Next: go to Rooms and tap Allocate rooms.')}catch(e){toast('Not imported: '+e.message)}b.disabled=false});
+$('#share').value=location.origin;
+$('#copy').onclick=()=>{navigator.clipboard?.writeText(location.origin).then(()=>toast('Link copied'),()=>{$('#share').select()})};
+$('#wipe').onclick=()=>{$('#dlgin').value='';$('#dlg').showModal()};$('#dlgn').onclick=()=>$('#dlg').close();
+$('#dlgy').onclick=async()=>{if($('#dlgin').value.trim()!=='DELETE'){toast('Type DELETE to confirm');return}$('#dlg').close();try{await api('action',{action:'wipe',confirm:'DELETE'});etag='';cur=null;await poll();toast('Cleared. Now paste your lists.')}catch(e){toast('Not cleared: '+e.message)}};
+/* render */
+function renderCount(){const n=roster.people.filter(p=>checkins[p.id]).length;$('#count').textContent='Checked in '+n+' of '+roster.people.length}
+function render(){renderCount();$('#samplebar').classList.toggle('hidden',!roster.sample);
+  if(view==='checkin'){renderQ();renderCard()}else if(view==='sessions')renderS();else if(view==='rooms')renderA();else if(view==='summary')renderSum()}
+if(pass){$('#gpass').value=pass;tryOpen()}
+}
+</script>
+</body>
+</html>
